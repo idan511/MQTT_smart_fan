@@ -20,11 +20,19 @@ This is an updated project of my homekit smart fan that uses ESP32 S2 to run a s
 
 - Support for internal DS18B20 Temperature sensor
 
-- Supprot for dimmable led indicators and analog photoresistor or phototransistor for auto-brightness
+- Support for dimmable led indicators and analog photoresistor or phototransistor for auto-brightness
+
+- **Web-based configuration portal** - no need to recompile for WiFi/MQTT changes
+
+- **Non-blocking connectivity** - buttons work immediately, even without network
 
 ## Usage
 
-First, apply your local WiFi network credentials and MQTT broker addresss in the code. Then, apply pin configuration and custom MQTT topics. 
+On first boot (or if WiFi connection fails), the fan creates an open WiFi access point called **"SmartFan-Setup"**. Connect to it and a configuration page will open automatically (captive portal). Enter your WiFi credentials and MQTT broker details, then save. The fan will restart and connect with the new settings.
+
+If the fan is already configured, it will connect automatically. If the connection fails (e.g. router is down), the config portal will start after 15 seconds. Physical buttons remain functional at all times regardless of network status.
+
+To reconfigure, you can reset the NVS storage or wait for a connection timeout to get the portal again.
 
 ## Example Home Assistant configuration.yaml
 
