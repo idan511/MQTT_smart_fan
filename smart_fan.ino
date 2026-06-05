@@ -725,16 +725,16 @@ void setup() {
   // Set up buttons (works immediately, no network needed)
   btn1.onPress(press_handler);
   btn1.onPressFor(toggle_pwm_handler, 1000);
-  manager.addButton(&btn1, 5300, 5800);
+  manager.addButton(&btn1, 5100, 5680);
 
   btn2.onPress(press_handler);
-  manager.addButton(&btn2, 5900, 6500);
+  manager.addButton(&btn2, 5700, 6350);
 
   btn3.onPress(press_handler);
-  manager.addButton(&btn3, 6700, 7300);
+  manager.addButton(&btn3, 6400, 7300);
 
   btn4.onPress(press_handler);
-  manager.addButton(&btn4, 7900, 8200);
+  manager.addButton(&btn4, 7500, 8200);
 
   pinMode(ANALOG_BUTTONS_PIN, INPUT);
   manager.begin();
@@ -794,6 +794,7 @@ void loop() {
 
   // Auto-brightness adjustment
   if (flag_brightness) {
+    publish_button_reading();
     set_pwm(update_pwm_targets());
     flag_brightness = false;
   }
@@ -810,7 +811,6 @@ void loop() {
   // Periodic temperature reading and publish
   if (flag_temperature) {
     get_temps_and_publish();
-    publish_button_reading();
     flag_temperature = false;
   }
 }
