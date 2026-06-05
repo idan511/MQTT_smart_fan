@@ -305,6 +305,14 @@ void stop_ap_mode() {
   conn_state = CONN_DISCONNECTED;
 }
 
+/** Start web server on the local network (accessible at device IP) */
+void start_local_webserver() {
+  webServer.on("/", HTTP_GET, handle_config_page);
+  webServer.on("/save", HTTP_POST, handle_save_config);
+  webServer.begin();
+  Serial.printf("Config portal available at http://%s/\n", WiFi.localIP().toString().c_str());
+}
+
 /** Replace template placeholders with current config values */
 String build_config_page() {
   String page = FPSTR(CONFIG_PAGE);
@@ -391,6 +399,8 @@ void update_connection() {
       break;
 
     case CONN_WIFI_CONNECTED:
+      // Start web server on local network for config access
+      start_local_webserver();
       // Set up MQTT and attempt connection
       mqttClient.setServer(net_config.mqtt_broker, net_config.mqtt_port);
       mqttClient.setCallback(mqtt_callback);
@@ -399,6 +409,7 @@ void update_connection() {
       break;
 
     case CONN_MQTT_CONNECTING:
+      webServer.handleClient();
       if (WiFi.status() != WL_CONNECTED) {
         conn_state = CONN_DISCONNECTED;
         break;
@@ -420,6 +431,7 @@ void update_connection() {
       break;
 
     case CONN_MQTT_CONNECTED:
+      webServer.handleClient();
       if (WiFi.status() != WL_CONNECTED) {
         conn_state = CONN_DISCONNECTED;
       } else if (!mqttClient.connected()) {
@@ -590,7 +602,7 @@ void get_temps_and_publish() {
     if (DSTherm::getFamilyName(id) != NULL) {
       if (drv.readScratchpad(id, &_scrpd) == OneWireNg::EC_SUCCESS) {
         char tmp[15];
-        long temp = _scrpd->getTemp();
+        long temp = ((DSTherm::Scratchpad &)_scrpd).getTemp();
         snprintf(tmp, sizeof(tmp), "%.2f", (float)temp / 1000.0f);
         mqttClient.publish(temp_topic, tmp);
       } else {
