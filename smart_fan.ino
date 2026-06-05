@@ -98,6 +98,7 @@ char spd_topic[48];         // "thafan/spd/state"
 char spd_set_topic[48];     // "thafan/spd/set"
 char on_topic[48];          // "thafan/on/state"
 char on_set_topic[48];      // "thafan/on/set"
+char btn_debug_topic[48];   // "thafan/debug/buttons"
 
 // ============================================================
 // State Variables
@@ -257,6 +258,7 @@ void build_topics() {
   snprintf(spd_set_topic, sizeof(spd_set_topic), "%s/spd/set", base);
   snprintf(on_topic, sizeof(on_topic), "%s/on/state", base);
   snprintf(on_set_topic, sizeof(on_set_topic), "%s/on/set", base);
+  snprintf(btn_debug_topic, sizeof(btn_debug_topic), "%s/debug/buttons", base);
 }
 
 /** Check if WiFi credentials are configured */
@@ -613,6 +615,20 @@ void get_temps_and_publish() {
 }
 
 // ============================================================
+// Debug: Analog Button Reading
+// ============================================================
+
+/** Publish the raw analog reading from the button pin for calibration/debug */
+void publish_button_reading() {
+  if (!mqttClient.connected()) return;
+
+  uint16_t reading = BfButtonManager::printReading(ANALOG_BUTTONS_PIN);
+  char tmp[10];
+  snprintf(tmp, sizeof(tmp), "%u", reading);
+  mqttClient.publish(btn_debug_topic, tmp);
+}
+
+// ============================================================
 // MQTT Callback
 // ============================================================
 
@@ -794,6 +810,7 @@ void loop() {
   // Periodic temperature reading and publish
   if (flag_temperature) {
     get_temps_and_publish();
+    publish_button_reading();
     flag_temperature = false;
   }
 }
